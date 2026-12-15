@@ -1,0 +1,18 @@
+# Secrets & local environment config (never commit real DB passwords)
+.env
+backend/.env
+*.env.local
+
+# Python virtual environments & bytecode
+.venv/
+backend/.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE / OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

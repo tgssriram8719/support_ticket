@@ -1,0 +1,365 @@
+{
+  "info": {
+    "_postman_id": "7e1b9b5e-6a8f-4f9e-9c1d-1234567890ab",
+    "name": "Support Ticket Management API",
+    "description": "Postman collection for the Support Ticket Management API (Flask + MySQL), including all required demonstrations and negative validation checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Seeded Reads & Initial Report",
+      "item": [
+        {
+          "name": "List Seeded Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "List All Tickets (Default Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Get Single Ticket (ID 1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets/1"
+          }
+        },
+        {
+          "name": "Ticket Status Report (Initial)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/tickets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Required Demonstrations (Lifecycle & Filters)",
+      "item": [
+        {
+          "name": "Filter High-Priority Open Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets?priority=high&status=open"
+          }
+        },
+        {
+          "name": "Request Page Beyond Available Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets?page=99"
+          }
+        },
+        {
+          "name": "Create Ticket (Returns 201 + Location Header)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\": \"Reset password\", \"priority\": \"high\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Ticket Status Report (After Create)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/tickets"
+          }
+        },
+        {
+          "name": "Update Ticket Subject & Status (ID 4)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subject\": \"Reset student portal password\", \"status\": \"in_progress\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets/4"
+          }
+        },
+        {
+          "name": "Repeat Same Update (Idempotent PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subject\": \"Reset student portal password\", \"status\": \"in_progress\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets/4"
+          }
+        },
+        {
+          "name": "Resolve Ticket (ID 4)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"resolved\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets/4"
+          }
+        },
+        {
+          "name": "Delete Resolved Ticket (ID 4 -> 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets/4"
+          }
+        },
+        {
+          "name": "Request Deleted Ticket Again (ID 4 -> 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets/4"
+          }
+        },
+        {
+          "name": "Ticket Status Report (After Delete)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reports/tickets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Validation & Business Rule Rejections",
+      "item": [
+        {
+          "name": "Reject Blank Subject (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\": \"   \"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Invalid Customer ID (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 999, \"subject\": \"Missing customer\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Boolean Customer ID (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": true, \"subject\": \"Boolean customer\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Invalid Priority (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\": \"Urgent issue\", \"priority\": \"urgent\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Non-Open Status on Create (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\": \"Already resolved\", \"status\": \"resolved\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Empty PATCH (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/api/tickets/1"
+          }
+        },
+        {
+          "name": "Reject Read-Only Field on PATCH (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 2}"
+            },
+            "url": "{{baseUrl}}/api/tickets/1"
+          }
+        },
+        {
+          "name": "Reject Malformed JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\":"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Non-JSON Content-Type (415)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer_id\": 1, \"subject\": \"Wrong header\"}"
+            },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Reject Invalid Pagination (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets?page=0&page_size=200"
+          }
+        },
+        {
+          "name": "Reject Repeated Query Parameter (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets?status=open&status=resolved"
+          }
+        },
+        {
+          "name": "Reject Unknown Query Parameter (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets?unknown=1"
+          }
+        },
+        {
+          "name": "Reject Deleting Unresolved Ticket (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/tickets/1"
+          }
+        }
+      ]
+    }
+  ]
+}
