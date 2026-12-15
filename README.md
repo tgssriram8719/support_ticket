@@ -2,20 +2,24 @@
 
 A RESTful backend built with **Python**, **Flask**, and **MySQL** (`InnoDB`, `utf8mb4`) to replace a shared service-desk spreadsheet. It manages seeded customers and support tickets with strict JSON/query validation, parameterized SQL, SQL joins, filtering, pagination, `GROUP BY` status reporting, and explicit transaction handling.
 
+> See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for a complete overview of the problem, technology stack, architecture, database design, and engineering choices.
+
 ## Project Structure
 
 ```text
 .
 ├── backend/
-│   ├── app.py              # Flask entrypoint & global JSON error handlers
-│   ├── config.py           # Environment configuration & domain constants
-│   ├── routes.py           # Flask Blueprint (/api) route definitions
-│   ├── service.py          # Business logic, parameterized SQL, joins & transactions
-│   ├── util.py             # DB session/cleanup helper, validators & ApiError class
-│   ├── schema.sql          # support_api database DDL and one-time seed data
-│   ├── requirements.txt    # Python dependencies
-│   └── .env.example        # Environment variable template (no real passwords)
-├── postman_collection.json # Postman collection for endpoints & required demos
+│   ├── app.py                  # Flask entrypoint & global JSON error handlers
+│   ├── config.py               # Environment configuration & domain constants
+│   ├── routes.py               # Flask Blueprint (/api) route definitions
+│   ├── service.py              # Business logic, parameterized SQL, joins & transactions
+│   ├── util.py                 # DB session/cleanup helper, validators & ApiError class
+│   ├── schema.sql              # support_api database DDL and one-time seed data
+│   ├── requirements.txt        # Python dependencies
+│   └── .env.example            # Environment variable template (no real passwords)
+├── postman_screenshots/        # Captured Postman screenshots for all demonstrations
+├── postman_collection.json     # Postman collection for endpoints & required demos
+├── PROJECT_OVERVIEW.md         # Project overview, tech stack & architecture doc
 └── README.md
 ```
 
@@ -27,7 +31,8 @@ A RESTful backend built with **Python**, **Flask**, and **MySQL** (`InnoDB`, `ut
 Ensure MySQL 8.0+ is running locally, then run `backend/schema.sql` to create the `support_api` database, `customers` and `tickets` tables, and seed the 3 starter customers and 3 starter tickets:
 
 ```powershell
-mysql -u root -p < backend\schema.sql
+# PowerShell:
+cmd /c "mysql -u root -p < backend\schema.sql"
 ```
 
 ### 2. Configure Python Environment
@@ -168,6 +173,33 @@ curl.exe -i -X DELETE http://127.0.0.1:5000/api/tickets/1
 ```
 
 You can also import `postman_collection.json` into Postman to run all requests in sequence.
+
+---
+
+## Response Evidence (`postman_screenshots/`)
+
+Postman screenshots demonstrating every required flow and rejection are stored in `postman_screenshots/`:
+
+- **Initial Reads & Status Report** (`postman_screenshots/Initial Reads & Status Report/`):
+  - [Screenshot 11:52:01](postman_screenshots/Initial%20Reads%20%26%20Status%20Report/Screenshot%202026-12-15%20115201.png)
+  - [Screenshot 11:52:49](postman_screenshots/Initial%20Reads%20%26%20Status%20Report/Screenshot%202026-12-15%20115249.png)
+  - [Screenshot 11:53:10](postman_screenshots/Initial%20Reads%20%26%20Status%20Report/Screenshot%202026-12-15%20115310.png)
+  - [Screenshot 11:53:38](postman_screenshots/Initial%20Reads%20%26%20Status%20Report/Screenshot%202026-12-15%20115338.png)
+- **Required Demonstrations** (`postman_screenshots/Required Demonstrations/` — filter `priority=high&status=open`, `page=99` empty page, `201` create + `Location` header, `PATCH` update & repeat, resolve, `204` delete, `404` re-fetch, before/after report counts):
+  - [Screenshot 12:05:45](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20120545.png)
+  - [Screenshot 12:06:40](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20120640.png)
+  - [Screenshot 12:08:20](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20120820.png)
+  - [Screenshot 12:09:06](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20120906.png)
+  - [Screenshot 12:10:09](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20121009.png)
+  - [Screenshot 12:11:13](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20121113.png)
+  - [Screenshot 12:11:42](postman_screenshots/Required%20Demonstrations/Screenshot%202026-12-15%20121142.png)
+- **Validation & Business Rule Rejections** (`postman_screenshots/Validation & Business Rule Rejections/` — blank subject, invalid customer, invalid priority, empty `PATCH`, malformed JSON, invalid pagination):
+  - [Screenshot 12:14:44](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20121444.png)
+  - [Screenshot 12:16:47](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20121647.png)
+  - [Screenshot 12:20:38](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20122038.png)
+  - [Screenshot 12:22:29](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20122229.png)
+  - [Screenshot 12:24:07](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20122407.png)
+  - [Screenshot 12:24:43](postman_screenshots/Validation%20%26%20Business%20Rule%20Rejections/Screenshot%202026-12-15%20122443.png)
 
 ---
 
